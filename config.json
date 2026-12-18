@@ -1,0 +1,39 @@
+{
+  "siteTitle": "Exclusive 18+ Private Content",
+  "heroTitle": "Exclusive VIP Access",
+  "heroSubtitle": "Watch trending private videos & exclusive galleries instantly",
+  "footerText": "\u00a9 2026 Exclusive Access. All rights reserved. 18+ Only.",
+  "ageGateEnabled": true,
+  "ageGateTitle": "18+ ONLY",
+  "ageGateText": "This website contains age-restricted content. By entering, you confirm that you are at least 18 years old.",
+  "exitUrl": "https://google.com",
+  "popunderCode": "",
+  "topBannerCode": "",
+  "middleBannerCode": "",
+  "nativeBannerCode": "",
+  "socialBarCode": "",
+  "directLinkGlobal": "",
+  "cards": [
+    {
+      "title": "Private Collection #1",
+      "duration": "14:22",
+      "thumb": "https://via.placeholder.com/600x340/2a1026/ffffff?text=Thumbnail+1",
+      "link": "#YOUR_DIRECT_LINK_1",
+      "cta": "Watch Now"
+    },
+    {
+      "title": "Trending VIP Video #2",
+      "duration": "21:05",
+      "thumb": "https://via.placeholder.com/600x340/1b1b3a/ffffff?text=Thumbnail+2",
+      "link": "#YOUR_DIRECT_LINK_2",
+      "cta": "Watch Now"
+    },
+    {
+      "title": "Exclusive Gallery #3",
+      "duration": "09:48",
+      "thumb": "https://via.placeholder.com/600x340/2d142c/ffffff?text=Thumbnail+3",
+      "link": "#YOUR_DIRECT_LINK_3",
+      "cta": "Open Gallery"
+    }
+  ]
+}
