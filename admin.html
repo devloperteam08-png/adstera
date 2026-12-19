@@ -1,337 +1,187 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel - Adsterra Landing Page</title>
+  <title>Admin Panel</title>
   <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { margin: 0; background: #0d0d12; color: #f1f1f5; padding: 20px; }
-    .wrap { max-width: 960px; margin: 0 auto; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
-    .top h1 { margin: 0; font-size: 24px; color: #ff2a6d; }
-    .panel { background: #181822; border: 1px solid #262636; border-radius: 14px; padding: 20px; margin-bottom: 18px; }
-    h2 { margin: 0 0 12px; font-size: 17px; color: #ff7eb3; }
-    label { display: block; font-size: 13px; color: #b5b5c3; margin: 10px 0 6px; }
-    input[type="text"], input[type="password"], textarea {
-      width: 100%; background: #111118; color: #fff; border: 1px solid #2e2e42;
-      border-radius: 8px; padding: 10px 12px; font-size: 14px;
-    }
-    textarea { min-height: 92px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-    .card-item { background: #12121a; border: 1px solid #28283a; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
-    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
-    .thumb-preview { width: 100%; max-width: 240px; height: 120px; object-fit: cover; border-radius: 8px; margin-top: 8px; border: 1px solid #333348; background: #0d0d12; }
-    button, .link-btn {
-      background: #ff2a6d; color: #fff; border: none; border-radius: 8px;
-      padding: 10px 16px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 14px; display: inline-block;
-    }
-    button.secondary, .link-btn.secondary { background: #29293a; color: #e2e2ee; }
-    button.success { background: #1e8f60; }
-    button.danger { background: #7a1d36; padding: 6px 12px; font-size: 12px; }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
-    .msg { margin-top: 10px; font-size: 13px; color: #5ce1a6; min-height: 18px; }
-    .lock { max-width: 360px; margin: 80px auto; text-align: center; }
-    .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
-    .checkbox-row input { width: auto; }
-    .hint { font-size: 12px; color: #8c8ca3; margin-top: 4px; }
+    body { margin:0; font-family:system-ui,sans-serif; background:#0d0d14; color:#f2f2f8; padding:18px; }
+    .wrap { max-width:780px; margin:0 auto; }
+    .box { background:#161622; border:1px solid #2b2b40; border-radius:12px; padding:14px; margin-bottom:14px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+    label { display:block; font-size:12px; color:#b4b4cc; margin-bottom:4px; }
+    input, textarea, select { width:100%; padding:8px 10px; border-radius:8px; border:1px solid #34344d; background:#0e0e16; color:#fff; }
+    textarea { min-height:76px; }
+    button { padding:9px 14px; border:0; border-radius:8px; font-weight:600; cursor:pointer; margin-right:6px; margin-top:8px; }
+    .primary { background:#22a666; color:#fff; }
+    .pink { background:#d63384; color:#fff; }
+    .dark { background:#2c2c42; color:#fff; }
   </style>
 </head>
 <body>
-  <div id="lockScreen" class="panel lock">
-    <h2>Admin Login</h2>
-    <p style="color:#a0a0b2;font-size:13px;margin-bottom:14px;">Enter PIN to manage ads, images & titles</p>
-    <input type="password" id="pinInput" placeholder="PIN (default: 1234)" />
-    <div class="actions" style="justify-content:center;">
-      <button onclick="unlock()">Unlock</button>
+  <div class="wrap" id="loginBox">
+    <div class="box">
+      <h3>Admin Login</h3>
+      <input type="password" id="pinInput" placeholder="PIN (default 1234)" />
+      <button class="primary" id="loginBtn" type="button">Login</button>
     </div>
-    <div class="msg" id="lockMsg" style="color:#ff6b8b;"></div>
   </div>
 
-  <div class="wrap" id="adminApp" style="display:none;">
-    <div class="top">
-      <h1>Landing Page Admin</h1>
-      <div class="actions" style="margin:0;">
-        <a href="index.html" target="_blank" class="link-btn secondary">Preview index.html</a>
-        <button class="secondary" onclick="logout()">Lock</button>
+  <div class="wrap" id="panel" style="display:none;">
+    <h2>Admin Panel</h2>
+
+    <div class="box">
+      <h3>1. General & Age Gate</h3>
+      <div class="grid">
+        <div><label>Site Title</label><input id="siteTitle" /></div>
+        <div><label>PIN</label><input id="pin" /></div>
+        <div><label>Ad Duration (sec)</label><input type="number" id="adDurationSeconds" /></div>
+        <div><label>Age Gate</label><select id="ageGateEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
       </div>
     </div>
 
-    <div class="panel">
-      <h2>1. Header, Footer & 18+ Popup</h2>
-      <div class="row">
-        <div><label>Browser Tab Title</label><input type="text" id="siteTitle" /></div>
-        <div><label>Hero Title</label><input type="text" id="heroTitle" /></div>
+    <div class="box">
+      <h3>2. Ads & Telegram Banner</h3>
+      <div class="grid">
+        <div><label>Global Direct Link</label><input id="globalDirectLink" /></div>
+        <div><label>Popunder Script URL</label><input id="popunderScriptUrl" /></div>
+        <div><label>Social Bar Script URL</label><input id="socialBarScriptUrl" /></div>
+        <div><label>Telegram URL</label><input id="tgUrl" /></div>
       </div>
-      <label>Hero Subtitle</label>
-      <input type="text" id="heroSubtitle" />
-      <label>Footer Text</label>
-      <input type="text" id="footerText" />
-      <div class="checkbox-row">
-        <input type="checkbox" id="ageGateEnabled" />
-        <label for="ageGateEnabled" style="margin:0;">Enable 18+ Age Verification Popup</label>
-      </div>
-      <div class="row">
-        <div><label>Popup Title</label><input type="text" id="ageGateTitle" /></div>
-        <div><label>Exit Button URL</label><input type="text" id="exitUrl" /></div>
-      </div>
-      <label>Popup Description</label>
-      <input type="text" id="ageGateText" />
+      <label style="margin-top:10px;">Native Banner HTML</label>
+      <textarea id="nativeBannerHtml"></textarea>
+      <label style="margin-top:10px;">Modal Ad HTML</label>
+      <textarea id="modalAdHtml"></textarea>
     </div>
 
-    <div class="panel">
-      <h2>2. All Adsterra Ad Codes</h2>
-      <label>Global Direct Link (fallback if a card has no link)</label>
-      <input type="text" id="directLinkGlobal" placeholder="https://www.profitablecpmrate.com/..." />
-
-      <label>Popunder Script (paste full &lt;script&gt;...&lt;/script&gt;)</label>
-      <textarea id="popunderCode" placeholder="<script ...></script>"></textarea>
-
-      <label>Top Banner Ad Code (728x90 / 320x50 / 300x250)</label>
-      <textarea id="topBannerCode" placeholder="<script ...></script>"></textarea>
-
-      <label>Middle Banner Ad Code (optional, shown below cards)</label>
-      <textarea id="middleBannerCode" placeholder="<script ...></script>"></textarea>
-
-      <label>Native Banner Ad Code</label>
-      <textarea id="nativeBannerCode" placeholder="<script ...></script>"></textarea>
-
-      <label>Social Bar Script</label>
-      <textarea id="socialBarCode" placeholder="<script ...></script>"></textarea>
+    <div class="box">
+      <h3>3. Cards / Items</h3>
+      <div id="itemsWrap"></div>
+      <button class="dark" id="addItemBtn" type="button">+ Add Card</button>
     </div>
 
-    <div class="panel">
-      <div class="top" style="margin-bottom:10px;">
-        <h2 style="margin:0;">3. Cards (Image, Title, Duration, Direct Link)</h2>
-        <button class="secondary" onclick="addCard()">+ Add New Card</button>
-      </div>
-      <div id="cardsEditor"></div>
-    </div>
-
-    <div class="panel">
-      <h2>4. Save & Export for GitHub</h2>
-      <p class="hint">Preview দেখতে Save Locally দিন। GitHub Pages-এ সব ভিজিটরের জন্য লাইভ করতে <strong>Download config.json</strong> চাপুন এবং ফাইলটি GitHub repo-তে upload/replace করুন।</p>
-      <div class="actions">
-        <button onclick="saveLocal()">Save Locally (Preview)</button>
-        <button class="success" onclick="downloadConfigJson()">Download config.json</button>
-        <button class="secondary" onclick="exportJsonBox()">Show JSON</button>
-        <button class="secondary" onclick="resetDefaults()">Reset Default</button>
-      </div>
-      <label>JSON Box (Export / Import)</label>
-      <textarea id="jsonBox" placeholder="Paste exported JSON here to import..."></textarea>
-      <div class="actions">
-        <button class="secondary" onclick="importJsonBox()">Import JSON</button>
-        <button class="secondary" onclick="loadFromConfigFile()">Load Current ./config.json</button>
-      </div>
-      <div class="msg" id="statusMsg"></div>
+    <div class="box">
+      <h3>4. Save & Export</h3>
+      <button class="pink" id="previewBtn" type="button">Save Locally (Preview)</button>
+      <button class="primary" id="downloadBtn" type="button">Download config.json</button>
+      <button class="dark" id="showJsonBtn" type="button">Show JSON</button>
+      <textarea id="jsonOut" style="margin-top:10px;min-height:140px;" placeholder="JSON export/import..."></textarea>
+      <button class="dark" id="importJsonBtn" type="button">Import JSON</button>
     </div>
   </div>
 
   <script>
-    const ADMIN_PIN = '1234';
-    const STORAGE_KEY = 'adsterra_lp_config_v2';
+    let DATA = null;
 
-    const DEFAULT_CONFIG = {
-      siteTitle: 'Exclusive 18+ Private Content',
-      heroTitle: 'Exclusive VIP Access',
-      heroSubtitle: 'Watch trending private videos & exclusive galleries instantly',
-      footerText: '© 2026 Exclusive Access. All rights reserved. 18+ Only.',
-      ageGateEnabled: true,
-      ageGateTitle: '18+ ONLY',
-      ageGateText: 'This website contains age-restricted content. By entering, you confirm that you are at least 18 years old.',
-      exitUrl: 'https://google.com',
-      popunderCode: '',
-      topBannerCode: '',
-      middleBannerCode: '',
-      nativeBannerCode: '',
-      socialBarCode: '',
-      directLinkGlobal: '',
-      cards: [
-        { title: 'Private Collection #1', duration: '14:22', thumb: '', link: '#YOUR_DIRECT_LINK_1', cta: 'Watch Now' },
-        { title: 'Trending VIP Video #2', duration: '21:05', thumb: '', link: '#YOUR_DIRECT_LINK_2', cta: 'Watch Now' },
-        { title: 'Exclusive Gallery #3', duration: '09:48', thumb: '', link: '#YOUR_DIRECT_LINK_3', cta: 'Open Gallery' }
-      ]
-    };
-
-    let state = loadLocal();
-
-    function unlock() {
-      const pin = document.getElementById('pinInput').value;
-      if (pin === ADMIN_PIN) {
-        sessionStorage.setItem('lp_admin_auth_v2', '1');
-        showApp();
-      } else {
-        document.getElementById('lockMsg').textContent = 'Wrong PIN!';
-      }
-    }
-
-    function logout() {
-      sessionStorage.removeItem('lp_admin_auth_v2');
-      location.reload();
-    }
-
-    function showApp() {
-      document.getElementById('lockScreen').style.display = 'none';
-      document.getElementById('adminApp').style.display = 'block';
+    async function loadData() {
+      const res = await fetch("./config.json?t=" + Date.now());
+      DATA = await res.json();
       fillForm();
     }
 
-    function loadLocal() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...DEFAULT_CONFIG, ...JSON.parse(raw) } : structuredClone(DEFAULT_CONFIG);
-      } catch {
-        return structuredClone(DEFAULT_CONFIG);
-      }
-    }
-
-    async function loadFromConfigFile() {
-      try {
-        const res = await fetch('./config.json?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) throw new Error('Not found');
-        const json = await res.json();
-        state = { ...DEFAULT_CONFIG, ...json };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        fillForm();
-        setMsg('Loaded from ./config.json');
-      } catch {
-        setMsg('Could not load ./config.json (make sure it is in the same folder).', true);
-      }
-    }
-
     function fillForm() {
-      [
-        'siteTitle', 'heroTitle', 'heroSubtitle', 'footerText',
-        'ageGateTitle', 'ageGateText', 'exitUrl', 'directLinkGlobal',
-        'popunderCode', 'topBannerCode', 'middleBannerCode', 'nativeBannerCode', 'socialBarCode'
-      ].forEach((k) => {
-        document.getElementById(k).value = state[k] || '';
+      document.getElementById("siteTitle").value = DATA.siteTitle || "";
+      document.getElementById("pin").value = DATA.pin || "1234";
+      document.getElementById("adDurationSeconds").value = DATA.ads?.adDurationSeconds || 5;
+      document.getElementById("ageGateEnabled").value = String(!!DATA.ageGateEnabled);
+      document.getElementById("globalDirectLink").value = DATA.ads?.globalDirectLink || "";
+      document.getElementById("popunderScriptUrl").value = DATA.ads?.popunderScriptUrl || "";
+      document.getElementById("socialBarScriptUrl").value = DATA.ads?.socialBarScriptUrl || "";
+      document.getElementById("tgUrl").value = DATA.telegramBanner?.url || "";
+      document.getElementById("nativeBannerHtml").value = DATA.ads?.nativeBannerHtml || "";
+      document.getElementById("modalAdHtml").value = DATA.ads?.modalAdHtml || "";
+      renderItems();
+    }
+
+    function renderItems() {
+      const wrap = document.getElementById("itemsWrap");
+      wrap.innerHTML = "";
+      (DATA.items || []).forEach((it, idx) => {
+        const div = document.createElement("div");
+        div.className = "box";
+        div.innerHTML = `
+          <div class="grid">
+            <div><label>Title</label><input data-k="title" data-i="${idx}" value="${it.title || ""}"></div>
+            <div><label>Duration</label><input data-k="duration" data-i="${idx}" value="${it.duration || ""}"></div>
+            <div><label>Category</label><input data-k="category" data-i="${idx}" value="${it.category || "HD"}"></div>
+            <div><label>Image URL / Base64</label><input data-k="image" data-i="${idx}" value="${it.image || ""}"></div>
+          </div>
+          <input type="file" accept="image/*" data-file="${idx}" style="margin-top:8px;">
+          <button class="dark" data-del="${idx}" type="button">Remove</button>
+        `;
+        wrap.appendChild(div);
       });
-      document.getElementById('ageGateEnabled').checked = state.ageGateEnabled !== false;
-      renderCardsEditor();
-    }
 
-    function collectForm() {
-      [
-        'siteTitle', 'heroTitle', 'heroSubtitle', 'footerText',
-        'ageGateTitle', 'ageGateText', 'exitUrl', 'directLinkGlobal',
-        'popunderCode', 'topBannerCode', 'middleBannerCode', 'nativeBannerCode', 'socialBarCode'
-      ].forEach((k) => {
-        state[k] = document.getElementById(k).value;
+      wrap.querySelectorAll("input[data-k]").forEach(inp => {
+        inp.oninput = () => { DATA.items[inp.dataset.i][inp.dataset.k] = inp.value; };
       });
-      state.ageGateEnabled = document.getElementById('ageGateEnabled').checked;
+      wrap.querySelectorAll("input[type=file]").forEach(f => {
+        f.onchange = () => {
+          const file = f.files[0];
+          if (!file) return;
+          const r = new FileReader();
+          r.onload = () => { DATA.items[f.dataset.file].image = r.result; renderItems(); };
+          r.readAsDataURL(file);
+        };
+      });
+      wrap.querySelectorAll("button[data-del]").forEach(b => {
+        b.onclick = () => { DATA.items.splice(b.dataset.del, 1); renderItems(); };
+      });
     }
 
-    function esc(v) {
-      return String(v || '').replace(/"/g, '&quot;');
+    function collectData() {
+      DATA.siteTitle = document.getElementById("siteTitle").value;
+      DATA.pin = document.getElementById("pin").value;
+      DATA.ageGateEnabled = document.getElementById("ageGateEnabled").value === "true";
+      DATA.telegramBanner = DATA.telegramBanner || {};
+      DATA.telegramBanner.url = document.getElementById("tgUrl").value;
+      DATA.ads = DATA.ads || {};
+      DATA.ads.adDurationSeconds = Number(document.getElementById("adDurationSeconds").value || 5);
+      DATA.ads.globalDirectLink = document.getElementById("globalDirectLink").value;
+      DATA.ads.popunderScriptUrl = document.getElementById("popunderScriptUrl").value;
+      DATA.ads.socialBarScriptUrl = document.getElementById("socialBarScriptUrl").value;
+      DATA.ads.nativeBannerHtml = document.getElementById("nativeBannerHtml").value;
+      DATA.ads.modalAdHtml = document.getElementById("modalAdHtml").value;
+      return DATA;
     }
 
-    function renderCardsEditor() {
-      const el = document.getElementById('cardsEditor');
-      el.innerHTML = (state.cards || []).map((c, i) => `
-        <div class="card-item">
-          <div class="card-head">
-            <strong>Card #${i + 1}</strong>
-            <button class="danger" onclick="removeCard(${i})">Remove</button>
-          </div>
-          <div class="row">
-            <div><label>Title</label><input type="text" value="${esc(c.title)}" oninput="state.cards[${i}].title=this.value" /></div>
-            <div><label>Duration</label><input type="text" value="${esc(c.duration)}" oninput="state.cards[${i}].duration=this.value" /></div>
-            <div><label>Button Text</label><input type="text" value="${esc(c.cta)}" oninput="state.cards[${i}].cta=this.value" /></div>
-          </div>
-          <div class="row">
-            <div><label>Direct Link URL</label><input type="text" value="${esc(c.link)}" oninput="state.cards[${i}].link=this.value" /></div>
-            <div><label>Image URL (https://... or images/pic.jpg)</label><input type="text" id="thumbUrl_${i}" value="${esc(c.thumb)}" oninput="updateThumb(${i}, this.value)" /></div>
-          </div>
-          <div>
-            <label>Or Upload Image (saved inside config.json as Base64)</label>
-            <input type="file" accept="image/*" onchange="handleImageUpload(event, ${i})" />
-          </div>
-          ${c.thumb ? `<img class="thumb-preview" id="thumbPrev_${i}" src="${esc(c.thumb)}" alt="preview" />` : `<img class="thumb-preview" id="thumbPrev_${i}" style="display:none;" alt="preview" />`}
-        </div>
-      `).join('');
-    }
-
-    function updateThumb(i, val) {
-      state.cards[i].thumb = val;
-      const img = document.getElementById('thumbPrev_' + i);
-      if (img) {
-        if (val.trim()) {
-          img.src = val.trim();
-          img.style.display = 'block';
-        } else {
-          img.style.display = 'none';
-        }
+    document.getElementById("loginBtn").onclick = async () => {
+      await loadData();
+      const entered = document.getElementById("pinInput").value;
+      if (entered === (DATA.pin || "1234")) {
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("panel").style.display = "block";
+      } else {
+        alert("Wrong PIN");
       }
-    }
+    };
 
-    function handleImageUpload(event, i) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.cards[i].thumb = reader.result;
-        const input = document.getElementById('thumbUrl_' + i);
-        if (input) input.value = reader.result;
-        updateThumb(i, reader.result);
-        setMsg('Image added to Card #' + (i + 1) + '. Remember to Download config.json!');
-      };
-      reader.readAsDataURL(file);
-    }
+    document.getElementById("addItemBtn").onclick = () => {
+      DATA.items.push({ id: "vid-" + Date.now(), title: "New Card", category: "HD", duration: "05:00", views: 0, likes: 0, locked: true, image: "", directLink: "" });
+      renderItems();
+    };
 
-    function addCard() {
-      state.cards.push({ title: 'New Video Title', duration: '12:00', thumb: '', link: 'https://', cta: 'Watch Now' });
-      renderCardsEditor();
-    }
+    document.getElementById("previewBtn").onclick = () => {
+      localStorage.setItem("adsview_config_preview", JSON.stringify(collectData()));
+      alert("Saved locally for preview.");
+    };
 
-    function removeCard(i) {
-      state.cards.splice(i, 1);
-      renderCardsEditor();
-    }
-
-    function saveLocal() {
-      collectForm();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      setMsg('Saved locally! Open index.html to preview.');
-    }
-
-    function downloadConfigJson() {
-      collectForm();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
+    document.getElementById("downloadBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(collectData(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = 'config.json';
+      a.download = "config.json";
       a.click();
-      URL.revokeObjectURL(a.href);
-      setMsg('config.json downloaded! Upload/replace it in your GitHub repository.');
-    }
+    };
 
-    function exportJsonBox() {
-      collectForm();
-      document.getElementById('jsonBox').value = JSON.stringify(state, null, 2);
-      setMsg('JSON exported to box below.');
-    }
+    document.getElementById("showJsonBtn").onclick = () => {
+      document.getElementById("jsonOut").value = JSON.stringify(collectData(), null, 2);
+    };
 
-    function importJsonBox() {
-      try {
-        const parsed = JSON.parse(document.getElementById('jsonBox').value);
-        state = { ...DEFAULT_CONFIG, ...parsed };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        fillForm();
-        setMsg('JSON imported and saved locally.');
-      } catch {
-        setMsg('Invalid JSON format.', true);
-      }
-    }
-
-    function setMsg(text, isErr = false) {
-      const el = document.getElementById('statusMsg');
-      el.style.color = isErr ? '#ff6b8b' : '#5ce1a6';
-      el.textContent = text;
-    }
-
-    if (sessionStorage.getItem('lp_admin_auth_v2') === '1') showApp();
+    document.getElementById("importJsonBtn").onclick = () => {
+      DATA = JSON.parse(document.getElementById("jsonOut").value);
+      fillForm();
+    };
   </script>
 </body>
 </html>
