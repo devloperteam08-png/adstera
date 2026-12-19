@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel v5</title>
+  <style>
+    body { font-family:system-ui,sans-serif; background:#0f172a; color:#f8fafc; max-width:1060px; margin:0 auto; padding:20px; }
+    .panel { background:#1e293b; border:1px solid #334155; border-radius:12px; padding:16px; margin-bottom:16px; }
+    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-bottom:10px; }
+    input,textarea,select { width:100%; padding:8px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#f8fafc; }
+    textarea { min-height:66px; font-family:monospace; }
+    .btn { padding:8px 14px; border:none; border-radius:8px; background:#3b82f6; color:#fff; font-weight:600; cursor:pointer; }
+    .btn.ok { background:#22c55e; } .btn.sec { background:#475569; } .btn.del { background:#ef4444; }
+    .bulk-row { border:1px solid #334155; border-radius:10px; padding:10px; margin-top:8px; background:#0f172a; }
+    .cat-checks { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0; }
+  </style>
+</head>
+<body>
+  <h1>Admin Panel (Adsterra Slots + Multi-Category + Bulk Add)</h1>
+
+  <section class="panel">
+    <h2>1. Adsterra Ads + Extra Smartlink</h2>
+    <div class="row">
+      <div><label>Popunder</label><textarea id="adPopunder"></textarea></div>
+      <div><label>Social Bar</label><textarea id="adSocialBar"></textarea></div>
+      <div><label>Native Banner</label><textarea id="adNative"></textarea></div>
+      <div><label>Banner 468x60</label><textarea id="adBanner468"></textarea></div>
+    </div>
+    <div class="row">
+      <div><label>Adsterra Smartlink URL</label><input id="adSmartlink" type="url" /></div>
+      <div><label>Extra Smartlink URL</label><input id="extraSmartlink" type="url" /></div>
+    </div>
+    <div class="row">
+      <div><label>Rotating Ad</label><select id="rotEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
+      <div><label>Visible Sec</label><input id="rotVis" type="number" value="10" /></div>
+      <div><label>Hidden Sec</label><input id="rotHid" type="number" value="5" /></div>
+    </div>
+    <div><label>Rotating Ad Code (no label text)</label><textarea id="rotCode"><div class='ad-slot-inner'></div></textarea></div>
+    <button class="btn ok" id="saveAdsBtn" style="margin-top:10px;">Save Ads &amp; Smartlinks</button>
+    <span id="adsStatus"></span>
+  </section>
+
+  <section class="panel">
+    <h2>2. Categories (Add / Remove / Color)</h2>
+    <div class="row" style="grid-template-columns:2fr 90px auto;">
+      <input id="newCat" placeholder="Category name" />
+      <input id="newCatColor" type="color" value="#3b82f6" />
+      <button class="btn" id="addCatBtn">+ Add</button>
+    </div>
+    <div id="catManager"></div>
+  </section>
+
+  <section class="panel">
+    <h2>3. Bulk Add Videos / Images</h2>
+    <datalist id="titleSuggestions">
+      <option value="Viral Clip Highlights"></option>
+      <option value="Trending Short Reel"></option>
+      <option value="Top Moments Compilation"></option>
+      <option value="Behind The Scenes Cut"></option>
+    </datalist>
+    <div id="bulkRows"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+      <button class="btn sec" id="addRowBtn">+ Add Another Item</button>
+      <button class="btn ok" id="saveAllRowsBtn">Save All Items to Cloud</button>
+      <span id="bulkStatus"></span>
+    </div>
+    <div style="margin-top:12px;">
+      <label>Or Paste JSON Array / Object with { videos: [...] }</label>
+      <textarea id="bulkJson" placeholder='[{"title":"Clip 1","categories":["Trending","Viral"],"duration":"01:30","views":1200,"likes":85,"uploader":"Admin","thumbnail":"https://...","url":"https://..."}]'></textarea>
+      <button class="btn" id="importJsonBtn" style="margin-top:6px;">Bulk Import JSON</button>
+    </div>
+  </section>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, addDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+    import { firebaseConfig } from "./firebase-config.js";
+
+    const db = getFirestore(initializeApp(firebaseConfig));
+    let categories = [{ name: "Trending", color: "#3b82f6" }, { name: "Viral", color: "#ec4899" }];
+
+    function renderCatManager() {
+      const el = document.getElementById("catManager");
+      el.innerHTML = categories.map((c,i)=>`<span style="display:inline-flex;align-items:center;gap:6px;background:#0f172a;padding:4px 10px;border-radius:999px;margin:4px;"><i style="width:10px;height:10px;border-radius:50%;background:${c.color};display:inline-block;"></i>${c.name}<button class="btn del" style="padding:1px 6px;" data-i="${i}">x</button></span>`).join("");
+      el.querySelectorAll("button").forEach(b=>b.onclick=async()=>{categories.splice(Number(b.dataset.i),1);await setDoc(doc(db,"settings","site"),{categories},{merge:true});renderCatManager();renderRowsCatCheckboxes();});
+    }
+
+    function renderRowsCatCheckboxes() {
+      document.querySelectorAll(".bulk-row").forEach(row=>{
+        const selected = Array.from(row.querySelectorAll("input[type=checkbox]:checked")).map(x=>x.value);
+        row.querySelector(".cat-checks").innerHTML = categories.map(c=>`<label style="display:inline-flex;gap:4px;align-items:center;"><input type="checkbox" value="${c.name}" ${selected.includes(c.name)?"checked":""}/>${c.name}</label>`).join("");
+      });
+    }
+
+    function addRow() {
+      const wrap = document.getElementById("bulkRows");
+      const div = document.createElement("div");
+      div.className = "bulk-row";
+      div.innerHTML = `
+        <div class="row">
+          <input class="r-title" list="titleSuggestions" placeholder="Title (suggestions enabled)" />
+          <input class="r-dur" placeholder="MM:SS" maxlength="5" />
+          <input class="r-views" type="number" placeholder="Views" value="0" />
+          <input class="r-likes" type="number" placeholder="Likes" value="0" />
+          <input class="r-uploader" placeholder="Uploader" value="Admin" />
+        </div>
+        <div class="row">
+          <input class="r-thumb" placeholder="Thumbnail Image/Video URL" />
+          <input class="r-url" placeholder="Video / Watch URL" />
+          <button class="btn del r-remove">Remove</button>
+        </div>
+        <div class="cat-checks"></div>`;
+      div.querySelector(".r-dur").addEventListener("input", e=>{let d=e.target.value.replace(/\D/g,"").slice(0,4);if(d.length>2)d=d.slice(0,2)+":"+d.slice(2);e.target.value=d;});
+      div.querySelector(".r-remove").onclick = () => div.remove();
+      wrap.appendChild(div);
+      renderRowsCatCheckboxes();
+    }
+
+    document.getElementById("addCatBtn").onclick = async () => {
+      const name = document.getElementById("newCat").value.trim();
+      const color = document.getElementById("newCatColor").value;
+      if (!name) return;
+      categories.push({ name, color });
+      await setDoc(doc(db,"settings","site"),{categories},{merge:true});
+      document.getElementById("newCat").value = "";
+      renderCatManager(); renderRowsCatCheckboxes();
+    };
+
+    document.getElementById("addRowBtn").onclick = addRow;
+
+    document.getElementById("saveAdsBtn").onclick = async () => {
+      await setDoc(doc(db,"settings","site"),{
+        categories,
+        ads: {
+          popunder: document.getElementById("adPopunder").value,
+          socialBar: document.getElementById("adSocialBar").value,
+          nativeBanner: document.getElementById("adNative").value,
+          banner468: document.getElementById("adBanner468").value,
+          smartlink: document.getElementById("adSmartlink").value.trim()
+        },
+        smartlink: { extraUrl: document.getElementById("extraSmartlink").value.trim() },
+        rotatingAd: {
+          enabled: document.getElementById("rotEnabled").value === "true",
+          visibleSeconds: Number(document.getElementById("rotVis").value)||10,
+          hiddenSeconds: Number(document.getElementById("rotHid").value)||5,
+          label: "",
+          code: document.getElementById("rotCode").value
+        }
+      },{merge:true});
+      document.getElementById("adsStatus").textContent = " Saved!";
+    };
+
+    document.getElementById("saveAllRowsBtn").onclick = async () => {
+      const rows = Array.from(document.querySelectorAll(".bulk-row"));
+      let count = 0;
+      for (const r of rows) {
+        const title = r.querySelector(".r-title").value.trim();
+        const url = r.querySelector(".r-url").value.trim();
+        if (!title || !url) continue;
+        const catsSel = Array.from(r.querySelectorAll("input[type=checkbox]:checked")).map(x=>x.value);
+        await addDoc(collection(db,"videos"),{
+          title,
+          duration: r.querySelector(".r-dur").value.trim(),
+          views: Number(r.querySelector(".r-views").value)||0,
+          likes: Number(r.querySelector(".r-likes").value)||0,
+          uploader: r.querySelector(".r-uploader").value.trim()||"Admin",
+          thumbnail: r.querySelector(".r-thumb").value.trim(),
+          url,
+          categories: catsSel.length ? catsSel : ["General"],
+          category: catsSel[0] || "General",
+          createdAt: serverTimestamp()
+        });
+        count++;
+      }
+      document.getElementById("bulkStatus").textContent = ` Saved ${count} items!`;
+    };
+
+    document.getElementById("importJsonBtn").onclick = async () => {
+      const raw = JSON.parse(document.getElementById("bulkJson").value);
+      const list = Array.isArray(raw) ? raw : (raw.videos || []);
+      for (let i=0; i<list.length; i+=400) {
+        const batch = writeBatch(db);
+        list.slice(i,i+400).forEach(v=>{
+          const ref = doc(collection(db,"videos"));
+          const vCats = Array.isArray(v.categories)?v.categories:[v.category||"General"];
+          batch.set(ref,{ title:v.title||"Untitled", duration:v.duration||"", views:Number(v.views)||0, likes:Number(v.likes)||0, uploader:v.uploader||"Admin", thumbnail:v.thumbnail||"", url:v.url||"", categories:vCats, category:vCats[0]||"General", createdAt:serverTimestamp() });
+        });
+        await batch.commit();
+      }
+      alert(`Imported ${list.length} items.`);
+    };
+
+    (async () => {
+      const snap = await getDoc(doc(db,"settings","site"));
+      if (snap.exists()) {
+        const s = snap.data();
+        if (Array.isArray(s.categories) && s.categories.length) categories = s.categories.map(c=>typeof c==="string"?{name:c,color:"#3b82f6"}:c);
+        const ads = s.ads||{};
+        document.getElementById("adPopunder").value = ads.popunder||"";
+        document.getElementById("adSocialBar").value = ads.socialBar||"";
+        document.getElementById("adNative").value = ads.nativeBanner||"";
+        document.getElementById("adBanner468").value = ads.banner468||"";
+        document.getElementById("adSmartlink").value = ads.smartlink||"";
+        document.getElementById("extraSmartlink").value = (s.smartlink&&s.smartlink.extraUrl)||"";
+        const r = s.rotatingAd||{};
+        document.getElementById("rotEnabled").value = r.enabled?"true":"false";
+        document.getElementById("rotVis").value = r.visibleSeconds||10;
+        document.getElementById("rotHid").value = r.hiddenSeconds||5;
+        if (r.code) document.getElementById("rotCode").value = r.code;
+      }
+      renderCatManager();
+      addRow();
+    })();
+  </script>
+</body>
+</html>
