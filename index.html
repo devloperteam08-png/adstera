@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viral Videos</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.4rem; }
+    .brand p { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+    /* Strictly hide any admin-only logo/badge on user index page */
+    .admin-badge,
+    .admin-logo,
+    [data-admin-only] {
+      display: none !important;
+    }
+    .smartlink-cta {
+      display: inline-block;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+    .ad-slot {
+      margin: 14px auto;
+      text-align: center;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+    #rotatingAdContainer.hidden-ad {
+      display: none;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 0;
+    }
+    .chip {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .chip.active {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.2);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease;
+    }
+    .card:hover { transform: translateY(-3px); }
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #020617;
+    }
+    .thumb-wrap img,
+    .thumb-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .duration {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.84);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .card-body { padding: 12px 14px; }
+    .card-title { font-size: 0.98rem; font-weight: 600; margin-bottom: 8px; }
+    .cat-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      color: #fff;
+      background: #3b82f6;
+    }
+    .infeed-ad-card {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 8px 0;
+    }
+    .empty, .loading {
+      color: var(--muted);
+      text-align: center;
+      padding: 40px 0;
+      grid-column: 1 / -1;
+    }
+    .load-more-wrap { text-align: center; margin-top: 24px; }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .site-footer {
+      text-align: center;
+      padding: 18px 16px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1 id="siteTitle">Viral Videos</h1>
+      <p id="siteSubtitle">Trending &amp; Featured Videos</p>
+    </div>
+    <a id="smartlinkHeaderBtn" class="smartlink-cta" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Watch Hot Video</a>
+  </header>
+
+  <main>
+    <!-- Ad Slot 1: Header Banner -->
+    <div id="adSlot1" class="ad-slot"></div>
+
+    <!-- Rotating Ad (10s ON / 5s OFF, no label text) -->
+    <div id="rotatingAdContainer" class="ad-slot hidden-ad"></div>
+
+    <!-- Ad Slot 2: Top Banner -->
+    <div id="adSlot2" class="ad-slot"></div>
+
+    <div id="categoryBar" class="controls"></div>
+
+    <div id="videoGrid" class="grid">
+      <div class="loading">Loading videos...</div>
+    </div>
+
+    <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+      <button type="button" class="btn" id="loadMoreBtn">Load More</button>
+    </div>
+
+    <!-- Ad Slot 4: Above Footer Banner -->
+    <div id="adSlot4" class="ad-slot"></div>
+
+    <!-- Ad Slot 5: Bottom Banner -->
+    <div id="adSlot5" class="ad-slot"></div>
+  </main>
+
+  <!-- Ad Slot 6: Popunder / Social Bar Injection -->
+  <div id="adSlot6"></div>
+
+  <footer class="site-footer">
+    &copy; <span id="copyrightYear">2026</span> All Rights Reserved. All copyrights and DMCA/content notices belong to their respective owners.
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, collection, getDocs, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+    import { firebaseConfig } from "./firebase-config.js";
+
+    const PAGE_SIZE = 24;
+    let allVideos = [];
+    let categories = [];
+    let activeCategory = "All";
+    let visibleCount = PAGE_SIZE;
+    let adTimer = null;
+    let adsConfig = {};
+    let smartlinkConfig = { enabled: false, url: "", buttonText: "Watch Now", openOnCardClick: false };
+
+    document.getElementById("copyrightYear").textContent = new Date().getFullYear();
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function isVideoFile(url) {
+      return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(String(url || ""));
+    }
+
+    function renderThumbMedia(v) {
+      const thumb = v.thumbnail || "";
+      const previewVideo = v.previewVideo || (isVideoFile(thumb) ? thumb : "");
+      if (previewVideo && !thumb.match(/\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i)) {
+        return `<video src="${escapeHtml(previewVideo)}" muted autoplay loop playsinline preload="metadata"></video>`;
+      }
+      if (previewVideo) {
+        return `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(v.title || "")}" loading="lazy" data-preview="${escapeHtml(previewVideo)}" />`;
+      }
+      return `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(v.title || "")}" loading="lazy" />`;
+    }
+
+    function normalizeCategories(rawList) {
+      const seen = new Set();
+      const result = [];
+      (Array.isArray(rawList) ? rawList : []).forEach((c) => {
+        const name = (typeof c === "string" ? c : (c?.name || c?.label || "")).trim();
+        const color = (typeof c === "object" && c?.color) ? c.color : "#3b82f6";
+        if (!name || seen.has(name.toLowerCase())) return;
+        seen.add(name.toLowerCase());
+        result.push({ name, color });
+      });
+      return result;
+    }
+
+    function getCategoryColor(catName) {
+      const found = categories.find((c) => c.name.toLowerCase() === String(catName || "").toLowerCase());
+      return found ? found.color : "#3b82f6";
+    }
+
+    function injectHtmlWithScripts(container, html) {
+      if (!container || !html) return;
+      container.innerHTML = html;
+      container.querySelectorAll("script").forEach((oldScript) => {
+        const newScript = document.createElement("script");
+        Array.from(oldScript.attributes).forEach((attr) => newScript.setAttribute(attr.name, attr.value));
+        newScript.textContent = oldScript.textContent;
+        oldScript.parentNode.replaceChild(newScript, oldScript);
+      });
+    }
+
+    function setupStaticAds(ads) {
+      adsConfig = ads || {};
+      if (adsConfig.slot1) injectHtmlWithScripts(document.getElementById("adSlot1"), adsConfig.slot1);
+      if (adsConfig.slot2) injectHtmlWithScripts(document.getElementById("adSlot2"), adsConfig.slot2);
+      if (adsConfig.slot4) injectHtmlWithScripts(document.getElementById("adSlot4"), adsConfig.slot4);
+      if (adsConfig.slot5) injectHtmlWithScripts(document.getElementById("adSlot5"), adsConfig.slot5);
+      if (adsConfig.slot6) injectHtmlWithScripts(document.getElementById("adSlot6"), adsConfig.slot6);
+    }
+
+    function setupSmartlink(sl) {
+      smartlinkConfig = sl || { enabled: false, url: "", buttonText: "Watch Now", openOnCardClick: false };
+      const btn = document.getElementById("smartlinkHeaderBtn");
+      if (smartlinkConfig.enabled && smartlinkConfig.url) {
+        btn.href = smartlinkConfig.url;
+        btn.textContent = smartlinkConfig.buttonText || "Watch Now";
+        btn.style.display = "inline-block";
+      } else {
+        btn.style.display = "none";
+      }
+    }
+
+    function setupRotatingAd(ad) {
+      if (adTimer) clearTimeout(adTimer);
+      const container = document.getElementById("rotatingAdContainer");
+      if (!ad || !ad.enabled || !ad.code) {
+        container.classList.add("hidden-ad");
+        container.innerHTML = "";
+        return;
+      }
+      const onMs = Math.max(1, Number(ad.visibleSeconds || 10)) * 1000;
+      const offMs = Math.max(1, Number(ad.hiddenSeconds || 5)) * 1000;
+
+      function showAd() {
+        injectHtmlWithScripts(container, ad.code);
+        container.classList.remove("hidden-ad");
+        adTimer = setTimeout(hideAd, onMs);
+      }
+      function hideAd() {
+        container.classList.add("hidden-ad");
+        adTimer = setTimeout(showAd, offMs);
+      }
+      showAd();
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = "";
+
+      const allBtn = document.createElement("button");
+      allBtn.className = "chip" + (activeCategory === "All" ? " active" : "");
+      allBtn.textContent = "All";
+      allBtn.onclick = () => {
+        activeCategory = "All";
+        visibleCount = PAGE_SIZE;
+        renderCategories();
+        renderVideos();
+      };
+      bar.appendChild(allBtn);
+
+      categories.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (activeCategory === cat.name ? " active" : "");
+        btn.style.borderColor = cat.color;
+        btn.innerHTML = `<span class="chip-dot" style="background:${escapeHtml(cat.color)}"></span>${escapeHtml(cat.name)}`;
+        btn.onclick = () => {
+          activeCategory = cat.name;
+          visibleCount = PAGE_SIZE;
+          renderCategories();
+          renderVideos();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderVideos() {
+      const grid = document.getElementById("videoGrid");
+      const loadMoreWrap = document.getElementById("loadMoreWrap");
+      const filtered = allVideos.filter(
+        (v) => activeCategory === "All" || (v.category || "").toLowerCase() === activeCategory.toLowerCase()
+      );
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="empty">No videos found in this category.</div>';
+        loadMoreWrap.style.display = "none";
+        return;
+      }
+
+      const slice = filtered.slice(0, visibleCount);
+      let html = "";
+      slice.forEach((v, idx) => {
+        const catColor = getCategoryColor(v.category);
+        html += `
+          <a class="card" href="${escapeHtml(v.url || "#")}" target="_blank" rel="noopener noreferrer" data-video-card="1">
+            <div class="thumb-wrap">
+              ${renderThumbMedia(v)}
+              ${v.duration ? `<span class="duration">${escapeHtml(v.duration)}</span>` : ""}
+            </div>
+            <div class="card-body">
+              <div class="card-title">${escapeHtml(v.title || "Untitled")}</div>
+              <span class="cat-badge" style="background:${escapeHtml(catColor)}">${escapeHtml(v.category || "General")}</span>
+            </div>
+          </a>
+        `;
+        if (adsConfig.slot3 && (idx + 1) % 8 === 0) {
+          html += `<div class="infeed-ad-card">${adsConfig.slot3}</div>`;
+        }
+      });
+
+      grid.innerHTML = html;
+
+      // Hover preview video if a thumbnail image has an optional previewVideo
+      grid.querySelectorAll(".card").forEach((card) => {
+        const img = card.querySelector("img[data-preview]");
+        if (!img) return;
+        const previewSrc = img.getAttribute("data-preview");
+        let vid = null;
+        card.addEventListener("mouseenter", () => {
+          if (vid) return;
+          vid = document.createElement("video");
+          vid.src = previewSrc;
+          vid.muted = true;
+          vid.loop = true;
+          vid.playsInline = true;
+          vid.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
+          img.replaceWith(vid);
+          vid.play().catch(() => {});
+        });
+        card.addEventListener("mouseleave", () => {
+          if (!vid) return;
+          vid.pause();
+          vid.replaceWith(img);
+          vid = null;
+        });
+      });
+
+      if (smartlinkConfig.enabled && smartlinkConfig.url && smartlinkConfig.openOnCardClick) {
+        grid.querySelectorAll("[data-video-card]").forEach((card) => {
+          card.addEventListener("click", () => {
+            window.open(smartlinkConfig.url, "_blank", "noopener,noreferrer");
+          });
+        });
+      }
+
+      loadMoreWrap.style.display = filtered.length > visibleCount ? "block" : "none";
+    }
+
+    document.getElementById("loadMoreBtn").addEventListener("click", () => {
+      visibleCount += PAGE_SIZE;
+      renderVideos();
+    });
+
+    async function init() {
+      try {
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const settingsSnap = await getDoc(doc(db, "settings", "site"));
+        if (settingsSnap.exists()) {
+          const s = settingsSnap.data();
+          document.getElementById("siteTitle").textContent = s.siteTitle || "Viral Videos";
+          document.title = s.siteTitle || "Viral Videos";
+          document.getElementById("siteSubtitle").textContent = s.siteSubtitle || "";
+          categories = normalizeCategories(s.categories);
+          setupStaticAds(s.ads || {});
+          setupSmartlink(s.smartlink || {});
+          setupRotatingAd(s.rotatingAd || {});
+        }
+
+        const q = query(collection(db, "videos"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+        allVideos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+        const existingNames = new Set(categories.map((c) => c.name.toLowerCase()));
+        allVideos.forEach((v) => {
+          const n = (v.category || "").trim();
+          if (n && !existingNames.has(n.toLowerCase())) {
+            existingNames.add(n.toLowerCase());
+            categories.push({ name: n, color: "#3b82f6" });
+          }
+        });
+
+        renderCategories();
+        renderVideos();
+      } catch (err) {
+        console.error(err);
+        document.getElementById("videoGrid").innerHTML =
+          '<div class="empty">ডাটাবেজ থেকে ভিডিও লোড করতে সমস্যা হয়েছে। Firestore Rules ও Config চেক করুন।</div>';
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
