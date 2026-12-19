@@ -1,39 +1,56 @@
 {
-  "siteTitle": "Exclusive 18+ Private Content",
-  "heroTitle": "Exclusive VIP Access",
-  "heroSubtitle": "Watch trending private videos & exclusive galleries instantly",
-  "footerText": "\u00a9 2026 Exclusive Access. All rights reserved. 18+ Only.",
+  "siteTitle": "AdsView Reels",
   "ageGateEnabled": true,
-  "ageGateTitle": "18+ ONLY",
-  "ageGateText": "This website contains age-restricted content. By entering, you confirm that you are at least 18 years old.",
-  "exitUrl": "https://google.com",
-  "popunderCode": "",
-  "topBannerCode": "",
-  "middleBannerCode": "",
-  "nativeBannerCode": "",
-  "socialBarCode": "",
-  "directLinkGlobal": "",
-  "cards": [
+  "pin": "1234",
+  "telegramBanner": {
+    "enabled": true,
+    "text": "ফ্রি আপডেট চ্যানেলে যুক্ত হন",
+    "subtext": "নতুন রিলস ও আপডেট আগে পান",
+    "buttonText": "JOIN",
+    "url": "https://t.me/"
+  },
+  "ads": {
+    "globalDirectLink": "https://example.com/direct",
+    "adDurationSeconds": 5,
+    "popunderScriptUrl": "",
+    "socialBarScriptUrl": "",
+    "nativeBannerHtml": "<div style=\"padding:10px;border:1px dashed #3a3a52;border-radius:8px;text-align:center;font-size:12px;color:#b8b8d0;\">Native Banner Slot (Admin থেকে কোড বসান)</div>",
+    "modalAdHtml": "<div style=\"padding:12px;text-align:center;font-size:13px;color:#d6d6ea;\">Sponsored Preview — কাউন্টডাউন শেষে কন্টেন্ট খুলবে</div>"
+  },
+  "categories": ["সব", "HD", "Trending"],
+  "items": [
     {
-      "title": "Private Collection #1",
-      "duration": "14:22",
-      "thumb": "https://via.placeholder.com/600x340/2a1026/ffffff?text=Thumbnail+1",
-      "link": "#YOUR_DIRECT_LINK_1",
-      "cta": "Watch Now"
+      "id": "vid-1",
+      "title": "Exclusive Preview #1 — Watch Full View",
+      "category": "HD",
+      "duration": "08:42",
+      "views": 157,
+      "likes": 12,
+      "locked": true,
+      "image": "",
+      "directLink": ""
     },
     {
-      "title": "Trending VIP Video #2",
-      "duration": "21:05",
-      "thumb": "https://via.placeholder.com/600x340/1b1b3a/ffffff?text=Thumbnail+2",
-      "link": "#YOUR_DIRECT_LINK_2",
-      "cta": "Watch Now"
+      "id": "vid-2",
+      "title": "Trending Gallery #2 — Full Episode",
+      "category": "Trending",
+      "duration": "11:15",
+      "views": 94,
+      "likes": 8,
+      "locked": true,
+      "image": "",
+      "directLink": ""
     },
     {
-      "title": "Exclusive Gallery #3",
-      "duration": "09:48",
-      "thumb": "https://via.placeholder.com/600x340/2d142c/ffffff?text=Thumbnail+3",
-      "link": "#YOUR_DIRECT_LINK_3",
-      "cta": "Open Gallery"
+      "id": "vid-3",
+      "title": "Special Reel #3 — HD Stream",
+      "category": "HD",
+      "duration": "06:30",
+      "views": 66,
+      "likes": 5,
+      "locked": true,
+      "image": "",
+      "directLink": ""
     }
   ]
 }
