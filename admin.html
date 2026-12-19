@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel v7 (Keep All + Adjust)</title>
+  <style>
+    body { font-family:system-ui,sans-serif; background:#0f172a; color:#f8fafc; max-width:1100px; margin:0 auto; padding:20px; }
+    .panel { background:#1e293b; border:1px solid #334155; border-radius:12px; padding:16px; margin-bottom:16px; }
+    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(195px,1fr)); gap:10px; margin-bottom:10px; }
+    input,textarea,select { width:100%; padding:8px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#f8fafc; }
+    textarea { min-height:66px; font-family:monospace; }
+    .btn { padding:8px 14px; border:none; border-radius:8px; background:#3b82f6; color:#fff; font-weight:600; cursor:pointer; }
+    .btn.ok { background:#22c55e; } .btn.sec { background:#475569; } .btn.del { background:#ef4444; }
+    .bulk-row { border:1px solid #334155; border-radius:10px; padding:12px; margin-top:10px; background:#0f172a; }
+    .cat-checks { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0; }
+    .preview-box { margin-top:8px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .preview-box img, .preview-box video { width:160px; aspect-ratio:16/9; object-fit:cover; border-radius:8px; background:#020617; }
+    .hint { font-size:0.78rem; color:#94a3b8; }
+    .custom-link-wrap { display:none; margin-top:6px; }
+    .custom-link-wrap.show { display:block; }
+  </style>
+</head>
+<body>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+    <h1>Admin Panel v7 (All Previous Features Kept + Adjusted)</h1>
+    <a href="./index.html" target="_blank" style="color:#60a5fa;text-decoration:none;">Open Index &rarr;</a>
+  </div>
+
+  <!-- 1. Adsterra Ads + Extra Smartlink (Kept from v6) -->
+  <section class="panel">
+    <h2>1. Adsterra Ads + Extra Smartlink</h2>
+    <div class="row">
+      <div><label>Popunder</label><textarea id="adPopunder"></textarea></div>
+      <div><label>Social Bar</label><textarea id="adSocialBar"></textarea></div>
+      <div><label>Native Banner</label><textarea id="adNative"></textarea></div>
+      <div><label>Banner 468x60</label><textarea id="adBanner468"></textarea></div>
+    </div>
+    <div class="row">
+      <div><label>Adsterra Smartlink URL</label><input id="adSmartlink" type="url" /></div>
+      <div><label>Extra Smartlink URL</label><input id="extraSmartlink" type="url" /></div>
+    </div>
+    <div class="row">
+      <div><label>Rotating Ad</label><select id="rotEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
+      <div><label>Visible Sec</label><input id="rotVis" type="number" value="10" /></div>
+      <div><label>Hidden Sec</label><input id="rotHid" type="number" value="5" /></div>
+    </div>
+    <div><label>Rotating Ad Code (no label text)</label><textarea id="rotCode"><div class='ad-slot-inner'></div></textarea></div>
+    <button class="btn ok" id="saveAdsBtn" style="margin-top:10px;">Save Ads &amp; Smartlinks</button>
+    <span id="adsStatus"></span>
+  </section>
+
+  <!-- 2. Categories (Kept + Additive Merge) -->
+  <section class="panel">
+    <h2>2. Categories (Add / Color — Additive Merge, No Auto-Delete)</h2>
+    <div class="row" style="grid-template-columns:2fr 90px auto;">
+      <input id="newCat" placeholder="Category name" />
+      <input id="newCatColor" type="color" value="#3b82f6" />
+      <button class="btn" id="addCatBtn">+ Add</button>
+    </div>
+    <div id="catManager"></div>
+  </section>
+
+  <!-- 3. Upload & Bulk Add (Adjusted to exact user spec) -->
+  <section class="panel">
+    <h2>3. Upload System (Title, Categories, Video URL, Photo/Image Upload, Custom Link Toggle, Sequential/Bulk Add)</h2>
+
+    <!-- Quick Batch Preset for multiple files with 1 title + 1+ categories -->
+    <div class="bulk-row" style="border-color:#3b82f6;">
+      <h3 style="font-size:0.95rem;margin-bottom:8px;">Quick Batch (One Title + Shared Categories for Multiple Files)</h3>
+      <div class="row">
+        <input id="batchTitle" list="titleSuggestions" placeholder="Shared Title (e.g. Viral Clip)" />
+        <input id="batchMainUrl" placeholder="Main Default Video/Watch URL (fallback)" />
+        <input id="batchDuration" placeholder="MM:SS" maxlength="5" />
+        <input id="batchViews" type="number" placeholder="Views" value="0" />
+        <input id="batchLikes" type="number" placeholder="Likes" value="0" />
+        <input id="batchUploader" placeholder="Uploader" value="Admin" />
+      </div>
+      <div id="batchCatChecks" class="cat-checks"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;">
+        <label class="btn" style="cursor:pointer;">
+          Select Multiple Photos / Videos for Batch
+          <input type="file" id="multiFileInput" accept="image/*,video/*" multiple style="display:none;" />
+        </label>
+        <button class="btn sec" id="addRowBtn">+ Add Another Video Slot</button>
+        <button class="btn ok" id="saveAllRowsBtn">Upload &amp; Save All</button>
+        <span id="bulkStatus"></span>
+      </div>
+    </div>
+
+    <datalist id="titleSuggestions">
+      <option value="Viral Clip Highlights"></option>
+      <option value="Trending Short Reel"></option>
+      <option value="Top Moments Compilation"></option>
+      <option value="Behind The Scenes Cut"></option>
+    </datalist>
+
+    <div id="bulkRows"></div>
+
+    <div style="margin-top:14px;">
+      <label>Or Paste JSON Array / Object with { videos: [...] }</label>
+      <textarea id="bulkJson" placeholder='[{"title":"Clip 1","categories":["Trending","Viral"],"duration":"01:30","views":1200,"likes":85,"uploader":"Admin","thumbnail":"https://...","url":"https://...","customLink":""}]'></textarea>
+      <button class="btn" id="importJsonBtn" style="margin-top:6px;">Bulk Import JSON</button>
+    </div>
+  </section>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, addDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+    import { firebaseConfig } from "./firebase-config.js";
+
+    const db = getFirestore(initializeApp(firebaseConfig));
+
+    // Default categories kept & merged additively (never wiped)
+    const DEFAULT_CATS = [
+      { name: "Trending", color: "#3b82f6" },
+      { name: "Viral", color: "#ec4899" },
+      { name: "Music", color: "#8b5cf6" },
+      { name: "Comedy", color: "#f59e0b" },
+      { name: "Gaming", color: "#10b981" },
+      { name: "Sports", color: "#ef4444" },
+      { name: "News", color: "#06b6d4" },
+      { name: "General", color: "#64748b" }
+    ];
+    let categories = [...DEFAULT_CATS];
+
+    function mergeCategories(incoming) {
+      const map = new Map();
+      [...DEFAULT_CATS, ...(Array.isArray(incoming) ? incoming : [])].forEach(c => {
+        const obj = typeof c === "string" ? { name: c, color: "#3b82f6" } : { name: c.name, color: c.color || "#3b82f6" };
+        if (!obj.name) return;
+        const key = obj.name.trim().toLowerCase();
+        if (!map.has(key)) map.set(key, { name: obj.name.trim(), color: obj.color });
+      });
+      return Array.from(map.values());
+    }
+
+    function renderCatManager() {
+      const el = document.getElementById("catManager");
+      el.innerHTML = categories.map(c =>
+        `<span style="display:inline-flex;align-items:center;gap:6px;background:#0f172a;padding:4px 10px;border-radius:999px;margin:4px;"><i style="width:10px;height:10px;border-radius:50%;background:${c.color};display:inline-block;"></i>${c.name}</span>`
+      ).join("");
+
+      const batchChecks = document.getElementById("batchCatChecks");
+      const prevBatch = Array.from(batchChecks.querySelectorAll("input:checked")).map(x => x.value);
+      batchChecks.innerHTML = categories.map(c =>
+        `<label style="display:inline-flex;gap:4px;align-items:center;"><input type="checkbox" value="${c.name}" ${prevBatch.includes(c.name)?"checked":""}/>${c.name}</label>`
+      ).join("");
+
+      document.querySelectorAll(".bulk-row[data-item-row='1']").forEach(row => {
+        const selected = Array.from(row.querySelectorAll(".cat-checks input[type=checkbox]:checked")).map(x => x.value);
+        row.querySelector(".cat-checks").innerHTML = categories.map(c =>
+          `<label style="display:inline-flex;gap:4px;align-items:center;"><input type="checkbox" value="${c.name}" ${selected.includes(c.name)?"checked":""}/>${c.name}</label>`
+        ).join("");
+      });
+    }
+
+    function updateRowPreview(row) {
+      const src = row.dataset.uploadData || row.querySelector(".r-thumb").value.trim() || row.querySelector(".r-url").value.trim();
+      const box = row.querySelector(".preview-box");
+      if (!src) { box.innerHTML = '<span class="hint">No photo/video preview</span>'; return; }
+      const isVid = row.dataset.isVideo === "1" || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(src);
+      box.innerHTML = isVid
+        ? `<video src="${src}" muted autoplay loop playsinline></video><span class="hint">Video preview</span>`
+        : `<img src="${src}" alt="Preview"/><span class="hint">Photo preview</span>`;
+    }
+
+    function addRow(prefill = {}) {
+      const wrap = document.getElementById("bulkRows");
+      const div = document.createElement("div");
+      div.className = "bulk-row";
+      div.dataset.itemRow = "1";
+      div.innerHTML = `
+        <div class="row">
+          <input class="r-title" list="titleSuggestions" placeholder="Video Title" value="${prefill.title || ""}" />
+          <input class="r-url" placeholder="Video URL (main default)" value="${prefill.url || ""}" />
+          <input class="r-thumb" placeholder="Photo/Image URL (optional)" value="${prefill.thumbnail || ""}" />
+          <label class="btn sec" style="text-align:center;cursor:pointer;">
+            Photo / Video Upload
+            <input type="file" class="r-file" accept="image/*,video/*" style="display:none;" />
+          </label>
+        </div>
+        <div class="row">
+          <input class="r-dur" placeholder="MM:SS" maxlength="5" value="${prefill.duration || ""}" />
+          <input class="r-views" type="number" placeholder="Views" value="${prefill.views ?? 0}" />
+          <input class="r-likes" type="number" placeholder="Likes" value="${prefill.likes ?? 0}" />
+          <input class="r-uploader" placeholder="Uploader" value="${prefill.uploader || "Admin"}" />
+          <button type="button" class="btn sec r-toggle-custom">Show Custom Link</button>
+          <button type="button" class="btn del r-remove">Remove</button>
+        </div>
+        <div class="custom-link-wrap">
+          <input class="r-custom-link" type="url" placeholder="Custom Link (if empty, uses main Video URL)" value="${prefill.customLink || ""}" />
+        </div>
+        <div class="cat-checks"></div>
+        <div class="preview-box"><span class="hint">No photo/video preview</span></div>`;
+
+      const durInput = div.querySelector(".r-dur");
+      durInput.addEventListener("input", e => {
+        let d = e.target.value.replace(/\D/g,"").slice(0,4);
+        if (d.length>2) d = d.slice(0,2)+":"+d.slice(2);
+        e.target.value = d;
+      });
+
+      const toggleBtn = div.querySelector(".r-toggle-custom");
+      const customWrap = div.querySelector(".custom-link-wrap");
+      toggleBtn.onclick = () => {
+        const shown = customWrap.classList.toggle("show");
+        toggleBtn.textContent = shown ? "Hide Custom Link" : "Show Custom Link";
+      };
+
+      const fileInput = div.querySelector(".r-file");
+      fileInput.addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const isVid = file.type.startsWith("video/");
+        div.dataset.isVideo = isVid ? "1" : "0";
+        if (file.size <= 700 * 1024) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            div.dataset.uploadData = reader.result;
+            if (isVid && !div.querySelector(".r-url").value.trim()) {
+              div.querySelector(".r-url").value = reader.result;
+            }
+            updateRowPreview(div);
+          };
+          reader.readAsDataURL(file);
+        } else {
+          div.dataset.uploadData = "";
+          div.querySelector(".preview-box").innerHTML = `<span class="hint" style="color:#f59e0b;">Selected: ${file.name} (${(file.size/1024/1024).toFixed(1)} MB) — paste direct R2/Storage URL above.</span>`;
+        }
+      });
+
+      div.querySelector(".r-thumb").addEventListener("input", () => { div.dataset.uploadData = ""; updateRowPreview(div); });
+      div.querySelector(".r-url").addEventListener("input", () => updateRowPreview(div));
+      div.querySelector(".r-remove").onclick = () => div.remove();
+
+      wrap.appendChild(div);
+      renderCatManager();
+      if (Array.isArray(prefill.categories)) {
+        div.querySelectorAll(".cat-checks input[type=checkbox]").forEach(cb => {
+          if (prefill.categories.includes(cb.value)) cb.checked = true;
+        });
+      }
+      updateRowPreview(div);
+      return div;
+    }
+
+    document.getElementById("multiFileInput").addEventListener("change", e => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const sharedTitle = document.getElementById("batchTitle").value.trim();
+      const mainUrl = document.getElementById("batchMainUrl").value.trim();
+      const dur = document.getElementById("batchDuration").value.trim();
+      const views = Number(document.getElementById("batchViews").value) || 0;
+      const likes = Number(document.getElementById("batchLikes").value) || 0;
+      const uploader = document.getElementById("batchUploader").value.trim() || "Admin";
+      const sharedCats = Array.from(document.querySelectorAll("#batchCatChecks input:checked")).map(x => x.value);
+
+      files.forEach((file, idx) => {
+        const fileBase = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+        const title = sharedTitle ? (files.length > 1 ? `${sharedTitle} #${idx + 1}` : sharedTitle) : fileBase;
+        const row = addRow({ title, url: mainUrl, duration: dur, views, likes, uploader, categories: sharedCats });
+        const fileInput = row.querySelector(".r-file");
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+        fileInput.dispatchEvent(new Event("change"));
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("addCatBtn").onclick = async () => {
+      const name = document.getElementById("newCat").value.trim();
+      const color = document.getElementById("newCatColor").value;
+      if (!name) return;
+      categories = mergeCategories([...categories, { name, color }]);
+      await setDoc(doc(db, "settings", "site"), { categories }, { merge: true });
+      document.getElementById("newCat").value = "";
+      renderCatManager();
+    };
+
+    document.getElementById("addRowBtn").onclick = () => addRow();
+
+    document.getElementById("saveAdsBtn").onclick = async () => {
+      await setDoc(doc(db, "settings", "site"), {
+        categories,
+        ads: {
+          popunder: document.getElementById("adPopunder").value,
+          socialBar: document.getElementById("adSocialBar").value,
+          nativeBanner: document.getElementById("adNative").value,
+          banner468: document.getElementById("adBanner468").value,
+          smartlink: document.getElementById("adSmartlink").value.trim()
+        },
+        smartlink: { extraUrl: document.getElementById("extraSmartlink").value.trim() },
+        rotatingAd: {
+          enabled: document.getElementById("rotEnabled").value === "true",
+          visibleSeconds: Number(document.getElementById("rotVis").value) || 10,
+          hiddenSeconds: Number(document.getElementById("rotHid").value) || 5,
+          label: "",
+          code: document.getElementById("rotCode").value
+        }
+      }, { merge: true });
+      document.getElementById("adsStatus").textContent = " Saved!";
+    };
+
+    document.getElementById("saveAllRowsBtn").onclick = async () => {
+      const rows = Array.from(document.querySelectorAll(".bulk-row[data-item-row='1']"));
+      const batchMainUrl = document.getElementById("batchMainUrl").value.trim();
+      let count = 0;
+      for (const r of rows) {
+        const title = r.querySelector(".r-title").value.trim() || document.getElementById("batchTitle").value.trim();
+        const thumb = r.dataset.uploadData || r.querySelector(".r-thumb").value.trim();
+        const mainUrl = r.querySelector(".r-url").value.trim() || batchMainUrl || (r.dataset.isVideo === "1" ? thumb : "");
+        const customLink = r.querySelector(".r-custom-link").value.trim();
+        const finalUrl = customLink || mainUrl;
+        if (!title || !finalUrl) continue;
+        const catsSel = Array.from(r.querySelectorAll(".cat-checks input[type=checkbox]:checked")).map(x => x.value);
+        const batchCats = Array.from(document.querySelectorAll("#batchCatChecks input:checked")).map(x => x.value);
+        const mergedCats = catsSel.length ? catsSel : (batchCats.length ? batchCats : ["General"]);
+
+        await addDoc(collection(db, "videos"), {
+          title,
+          duration: r.querySelector(".r-dur").value.trim() || document.getElementById("batchDuration").value.trim(),
+          views: Number(r.querySelector(".r-views").value) || Number(document.getElementById("batchViews").value) || 0,
+          likes: Number(r.querySelector(".r-likes").value) || Number(document.getElementById("batchLikes").value) || 0,
+          uploader: r.querySelector(".r-uploader").value.trim() || document.getElementById("batchUploader").value.trim() || "Admin",
+          thumbnail: thumb,
+          url: mainUrl,
+          customLink: customLink,
+          watchUrl: finalUrl,
+          categories: mergedCats,
+          category: mergedCats[0],
+          createdAt: serverTimestamp()
+        });
+        count++;
+      }
+      document.getElementById("bulkStatus").textContent = ` Saved ${count} items! Ready for next upload.`;
+      // Keep 1 fresh row ready for sequential upload without removing existing data
+      if (count > 0) {
+        document.getElementById("bulkRows").innerHTML = "";
+        addRow({
+          title: document.getElementById("batchTitle").value.trim(),
+          url: batchMainUrl,
+          uploader: document.getElementById("batchUploader").value.trim() || "Admin"
+        });
+      }
+    };
+
+    document.getElementById("importJsonBtn").onclick = async () => {
+      const raw = JSON.parse(document.getElementById("bulkJson").value);
+      const list = Array.isArray(raw) ? raw : (raw.videos || []);
+      for (let i = 0; i < list.length; i += 400) {
+        const batch = writeBatch(db);
+        list.slice(i, i + 400).forEach(v => {
+          const ref = doc(collection(db, "videos"));
+          const vCats = Array.isArray(v.categories) ? v.categories : [v.category || "General"];
+          const mainUrl = v.url || "";
+          const customLink = v.customLink || "";
+          batch.set(ref, {
+            title: v.title || "Untitled",
+            duration: v.duration || "",
+            views: Number(v.views) || 0,
+            likes: Number(v.likes) || 0,
+            uploader: v.uploader || "Admin",
+            thumbnail: v.thumbnail || "",
+            url: mainUrl,
+            customLink,
+            watchUrl: customLink || mainUrl,
+            categories: vCats,
+            category: vCats[0] || "General",
+            createdAt: serverTimestamp()
+          });
+        });
+        await batch.commit();
+      }
+      alert(`Imported ${list.length} items.`);
+    };
+
+    (async () => {
+      const snap = await getDoc(doc(db, "settings", "site"));
+      if (snap.exists()) {
+        const s = snap.data();
+        categories = mergeCategories(s.categories);
+        const ads = s.ads || {};
+        document.getElementById("adPopunder").value = ads.popunder || "";
+        document.getElementById("adSocialBar").value = ads.socialBar || "";
+        document.getElementById("adNative").value = ads.nativeBanner || "";
+        document.getElementById("adBanner468").value = ads.banner468 || "";
+        document.getElementById("adSmartlink").value = ads.smartlink || "";
+        document.getElementById("extraSmartlink").value = (s.smartlink && s.smartlink.extraUrl) || "";
+        const r = s.rotatingAd || {};
+        document.getElementById("rotEnabled").value = r.enabled ? "true" : "false";
+        document.getElementById("rotVis").value = r.visibleSeconds || 10;
+        document.getElementById("rotHid").value = r.hiddenSeconds || 5;
+        if (r.code) document.getElementById("rotCode").value = r.code;
+      }
+      renderCatManager();
+      addRow();
+    })();
+  </script>
+</body>
+</html>
