@@ -3,266 +3,360 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AdsView</title>
+  <title>AdsView Tube</title>
   <style>
-    :root { --bg:#0b0b10; --card:#151520; --line:#27273a; --txt:#f4f4f8; --muted:#9e9eb5; --accent:#7c4dff; }
+    :root { --bg:#0a0a10; --panel:#141420; --card:#191928; --line:#2c2c42; --txt:#f5f5fa; --muted:#a1a1ba; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--txt); }
-    .app { max-width:540px; margin:0 auto; min-height:100vh; padding:12px 12px 72px; }
-    .topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
-    .brand { font-weight:700; font-size:18px; }
-    .admin-link { color:#cbb8ff; font-size:12px; text-decoration:none; border:1px solid var(--line); padding:6px 10px; border-radius:8px; }
-    .tg-banner { display:flex; align-items:center; justify-content:space-between; gap:10px; background:#191b2e; border:1px solid #2d3154; padding:10px 12px; border-radius:12px; margin-bottom:10px; }
-    .tg-btn { background:#ff2e7e; color:#fff; text-decoration:none; padding:7px 14px; border-radius:999px; font-weight:700; font-size:12px; white-space:nowrap; }
-    .cats { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px; }
-    .cat-btn { background:var(--card); color:var(--txt); border:1px solid var(--line); padding:6px 12px; border-radius:999px; font-size:12px; cursor:pointer; white-space:nowrap; }
-    .cat-btn.active { background:#fff; color:#111; font-weight:700; }
-    .feed { display:flex; flex-direction:column; gap:12px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; cursor:pointer; }
-    .thumb-wrap { position:relative; aspect-ratio:16/9; background:#000; }
-    .thumb-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
-    .badge { position:absolute; top:8px; left:8px; background:rgba(0,0,0,.75); padding:3px 7px; border-radius:6px; font-size:11px; }
-    .dur { position:absolute; right:8px; bottom:8px; background:rgba(0,0,0,.8); padding:2px 6px; border-radius:6px; font-size:11px; }
-    .play { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:40px; color:#fff; text-shadow:0 4px 18px rgba(0,0,0,.7); }
-    .meta { padding:10px 12px; }
-    .title { font-size:14px; font-weight:600; line-height:1.4; margin-bottom:4px; }
-    .sub { font-size:12px; color:var(--muted); }
+    .topbar { position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 18px; background:rgba(10,10,16,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+    .brand { font-size:18px; font-weight:800; letter-spacing:.3px; }
+    .nav-actions { display:flex; gap:8px; align-items:center; }
+    .btn { border:1px solid var(--line); background:var(--panel); color:var(--txt); padding:7px 12px; border-radius:8px; cursor:pointer; font-size:13px; text-decoration:none; font-weight:600; }
+    .btn-primary { background:#7c4dff; border-color:#7c4dff; color:#fff; }
 
-    #watchView { display:none; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-bottom:14px; }
-    .watch-head { padding:10px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); }
-    .btn { border:0; border-radius:9px; padding:8px 14px; font-weight:600; cursor:pointer; }
-    .btn-primary { background:var(--accent); color:#fff; }
-    .btn-ghost { background:#232334; color:#fff; }
-    .related-item { display:flex; gap:10px; padding:8px; border-radius:10px; background:#101018; border:1px solid var(--line); cursor:pointer; }
-    .related-item img { width:132px; height:76px; object-fit:cover; border-radius:8px; flex:0 0 132px; background:#000; }
+    .cats { display:flex; gap:8px; flex-wrap:wrap; padding:12px 18px; border-bottom:1px solid var(--line); }
+    .cat-pill { border:0; color:#fff; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700; cursor:pointer; opacity:.82; }
+    .cat-pill.active { opacity:1; outline:2px solid #fff; }
 
-    .overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.86); z-index:9999; align-items:center; justify-content:center; padding:14px; }
+    .ad-strip { max-width:1440px; margin:10px auto; padding:0 18px; display:grid; gap:10px; }
+    .ad-box { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px; min-height:54px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+
+    .layout { max-width:1440px; margin:0 auto; padding:12px 18px 90px; display:grid; grid-template-columns:1fr 260px; gap:16px; }
+    @media (max-width:1024px) { .layout { grid-template-columns:1fr; } .side-ad { display:none; } }
+
+    .section-title { font-size:15px; font-weight:700; margin:14px 0 10px; display:flex; align-items:center; gap:8px; }
+    .grid-5 { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:12px; }
+    @media (max-width:1200px) { .grid-5 { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+    @media (max-width:640px) { .grid-5 { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; cursor:pointer; transition:transform .15s; }
+    .card:hover { transform:translateY(-2px); }
+    .thumb { position:relative; aspect-ratio:16/9; background:#050508; }
+    .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .tag-hd { position:absolute; top:6px; left:6px; background:#ff2e7e; color:#fff; font-size:10px; font-weight:800; padding:2px 6px; border-radius:4px; }
+    .tag-dur { position:absolute; right:6px; bottom:6px; background:rgba(0,0,0,.82); font-size:11px; padding:2px 6px; border-radius:4px; }
+    .card-body { padding:9px 10px; }
+    .card-title { font-size:13px; font-weight:700; line-height:1.35; margin-bottom:4px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .card-meta { font-size:11px; color:var(--muted); }
+
+    #watchSection { display:none; margin-bottom:20px; }
+    .player-wrap { background:#000; border:1px solid var(--line); border-radius:12px; overflow:hidden; aspect-ratio:16/9; }
+    .player-wrap video, .player-wrap img { width:100%; height:100%; object-fit:contain; display:block; }
+    .watch-bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; padding:12px; background:var(--panel); border:1px solid var(--line); border-radius:12px; margin-top:10px; }
+    .suggest-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:10px; margin-top:10px; }
+    .suggest-row { display:flex; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px; cursor:pointer; }
+    .suggest-row img { width:124px; height:70px; object-fit:cover; border-radius:6px; flex:0 0 124px; background:#000; }
+
+    #rotatingAd { position:fixed; right:16px; bottom:74px; z-index:80; max-width:300px; background:#1b1630; border:1px solid #8b5cf6; border-radius:12px; padding:10px 12px; box-shadow:0 10px 30px rgba(0,0,0,.55); display:none; }
+    .overlay { display:none; position:fixed; inset:0; z-index:120; background:rgba(0,0,0,.88); align-items:center; justify-content:center; padding:14px; }
     .overlay.show { display:flex; }
-    .modal-box { width:100%; max-width:430px; background:#151521; border:1px solid #32324a; border-radius:14px; padding:18px; text-align:center; }
-    .ad-slot { min-height:160px; display:flex; align-items:center; justify-content:center; background:#0c0c13; border:1px solid #29293d; border-radius:10px; margin:12px 0; padding:8px; }
+    .modal { width:100%; max-width:460px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; text-align:center; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div class="brand" id="siteTitle">AdsView</div>
-      <a class="admin-link" href="./admin.html">Admin</a>
+  <header class="topbar">
+    <div class="brand" id="siteTitle">AdsView Tube</div>
+    <div class="nav-actions">
+      <button class="btn" id="btnHome" type="button">হোম</button>
+      <button class="btn" id="btnHistoryTab" type="button">আবার দেখুন</button>
+      <a class="btn btn-primary" href="./admin.html">Admin</a>
     </div>
+  </header>
 
-    <div class="tg-banner" id="tgBanner" style="display:none;">
-      <div>
-        <div id="tgText" style="font-size:13px;font-weight:700;"></div>
-        <div id="tgSub" style="font-size:11px;color:var(--muted);"></div>
-      </div>
-      <a class="tg-btn" id="tgBtn" target="_blank" rel="noopener noreferrer">JOIN</a>
-    </div>
+  <div class="cats" id="catBar"></div>
 
-    <div class="cats" id="cats"></div>
-
-    <section id="watchView">
-      <div class="watch-head">
-        <button class="btn btn-ghost" id="homeBtn" type="button">← হোম</button>
-        <span style="font-size:12px;color:var(--muted);">Now Viewing</span>
-      </div>
-      <div class="thumb-wrap">
-        <img id="watchImg" src="" alt="" />
-      </div>
-      <div class="meta" style="border-bottom:1px solid var(--line);">
-        <div class="title" id="watchTitle" style="font-size:16px;"></div>
-        <div class="sub" id="watchMeta"></div>
-      </div>
-      <div id="nativeSlot" style="padding:10px 12px;border-bottom:1px solid var(--line);"></div>
-      <div style="padding:10px 12px;">
-        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Up Next</div>
-        <div id="relatedList" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
-    </section>
-
-    <main class="feed" id="feed"></main>
+  <div class="ad-strip">
+    <div class="ad-box" id="banner468Top"></div>
+    <div class="ad-box" id="nativeTop"></div>
   </div>
 
-  <!-- Age Gate -->
-  <div class="overlay" id="ageModal">
-    <div class="modal-box">
-      <h3 style="margin:0 0 8px;">18+ Age Verification</h3>
-      <p style="margin:0 0 14px;font-size:13px;color:var(--muted);">এগিয়ে যেতে হলে আপনার বয়স ১৮ বছর বা তার বেশি হতে হবে।</p>
-      <div style="display:flex;gap:10px;justify-content:center;">
-        <button class="btn btn-primary" id="ageYes" type="button">আমি 18+</button>
-        <button class="btn btn-ghost" id="ageNo" type="button">বের হন</button>
-      </div>
-    </div>
+  <div class="layout">
+    <main>
+      <section id="watchSection">
+        <div class="ad-box" id="watchTopAd" style="margin-bottom:10px;"></div>
+        <div class="player-wrap" id="playerWrap"></div>
+        <div class="watch-bar">
+          <div>
+            <div id="watchTitle" style="font-size:16px;font-weight:800;"></div>
+            <div id="watchStats" style="font-size:12px;color:var(--muted);margin-top:3px;"></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" id="likeBtn" type="button">👍 Like</button>
+            <button class="btn" id="closeWatch" type="button">বন্ধ করুন</button>
+          </div>
+        </div>
+        <div class="ad-box" id="watchBottomAd" style="margin-top:10px;"></div>
+        <div class="section-title">সাজেশন / পরবর্তী ভিডিও</div>
+        <div class="suggest-list" id="suggestList"></div>
+      </section>
+
+      <section id="historyBlock" style="display:none;">
+        <div class="section-title">আবার দেখুন (Watch History)</div>
+        <div class="grid-5" id="historyGrid"></div>
+      </section>
+
+      <section id="homeBlock">
+        <div class="section-title">সব ভিডিও ও ইমেজ</div>
+        <div class="grid-5" id="mainGrid"></div>
+      </section>
+
+      <div class="ad-box" id="banner468Bottom" style="margin-top:16px;"></div>
+      <div class="ad-box" id="nativeBottom" style="margin-top:10px;"></div>
+    </main>
+
+    <aside class="side-ad">
+      <div class="ad-box" id="nativeSide" style="position:sticky;top:72px;min-height:420px;flex-direction:column;"></div>
+    </aside>
   </div>
 
-  <!-- Pre-roll Ad Modal -->
-  <div class="overlay" id="adModal">
-    <div class="modal-box">
-      <div id="adTimer" style="font-size:13px;color:var(--muted);">Ad loading...</div>
-      <div class="ad-slot" id="adSlot"></div>
-      <button class="btn btn-primary" id="skipBtn" disabled type="button">Wait...</button>
-    </div>
-  </div>
-
+  <div id="rotatingAd"></div>
   <div id="socialBarHost"></div>
 
-  <script>
-    let CFG = null;
-    let ACTIVE_CAT = "সব";
-    let CURRENT_ITEM = null;
+  <div class="overlay" id="ageModal">
+    <div class="modal">
+      <h3 style="margin:0 0 8px;">18+ Verification</h3>
+      <p style="color:var(--muted);font-size:13px;">এগিয়ে যেতে হলে আপনার বয়স ১৮+ হতে হবে।</p>
+      <button class="btn btn-primary" id="ageOk" type="button">আমি 18+</button>
+      <button class="btn" id="ageExit" type="button">বের হন</button>
+    </div>
+  </div>
 
-    function loadScriptOnce(url, id) {
-      if (!url || document.getElementById(id)) return;
-      const s = document.createElement("script");
-      s.id = id;
-      s.src = url;
-      s.async = true;
-      document.body.appendChild(s);
+  <div class="overlay" id="adModal">
+    <div class="modal">
+      <div id="modalTimer" style="font-size:13px;color:var(--muted);margin-bottom:8px;">Ad loading...</div>
+      <div class="ad-box" id="modalAdSlot" style="min-height:180px;"></div>
+      <button class="btn btn-primary" id="modalContinue" disabled style="margin-top:12px;" type="button">Wait...</button>
+    </div>
+  </div>
+
+  <script>
+    let CFG = null, ACTIVE_CAT = "সব", CURRENT_ITEM = null, LAST_SMART_TS = 0;
+
+    function injectHtml(el, html) {
+      if (!el) return;
+      el.innerHTML = "";
+      if (!html) return;
+      const temp = document.createElement("div");
+      temp.innerHTML = html;
+      Array.from(temp.childNodes).forEach(node => {
+        if (node.tagName === "SCRIPT") {
+          const s = document.createElement("script");
+          Array.from(node.attributes).forEach(a => s.setAttribute(a.name, a.value));
+          s.textContent = node.textContent;
+          el.appendChild(s);
+        } else {
+          el.appendChild(node.cloneNode(true));
+        }
+      });
+    }
+
+    function openSmartLink(customUrl) {
+      const url = (customUrl || CFG?.ads?.globalSmartLink || "").trim();
+      if (!url) return;
+      const now = Date.now();
+      const cd = Number(CFG?.ads?.clickCooldownSeconds || 10) * 1000;
+      if (now - LAST_SMART_TS < cd) return;
+      LAST_SMART_TS = now;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function getCounts(item) {
+      const saved = JSON.parse(localStorage.getItem("adsview_stats") || "{}");
+      const st = saved[item.id] || { views: 0, likes: 0, liked: false };
+      return {
+        views: Number(item.views || 0) + st.views,
+        likes: Number(item.likes || 0) + st.likes,
+        liked: !!st.liked
+      };
+    }
+
+    function bumpView(item) {
+      const saved = JSON.parse(localStorage.getItem("adsview_stats") || "{}");
+      saved[item.id] = saved[item.id] || { views: 0, likes: 0, liked: false };
+      saved[item.id].views += 1;
+      localStorage.setItem("adsview_stats", JSON.stringify(saved));
+
+      const hist = JSON.parse(localStorage.getItem("adsview_history") || "[]").filter(id => id !== item.id);
+      hist.unshift(item.id);
+      localStorage.setItem("adsview_history", JSON.stringify(hist.slice(0, 20)));
+    }
+
+    function renderCats() {
+      const bar = document.getElementById("catBar");
+      bar.innerHTML = "";
+      (CFG.categories || [{ name: "সব", color: "#7c4dff" }]).forEach(c => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "cat-pill" + (c.name === ACTIVE_CAT ? " active" : "");
+        b.style.background = c.color || "#7c4dff";
+        b.textContent = c.name;
+        b.onclick = () => { ACTIVE_CAT = c.name; renderCats(); renderGrids(); };
+        bar.appendChild(b);
+      });
+    }
+
+    function makeCard(item) {
+      const st = getCounts(item);
+      const d = document.createElement("div");
+      d.className = "card";
+      d.innerHTML = `
+        <div class="thumb">
+          ${item.image ? `<img src="${item.image}" alt="">` : ""}
+          ${item.isHD ? `<span class="tag-hd">HD</span>` : ""}
+          <span class="tag-dur">${item.duration || "05:00"}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${item.title || ""}</div>
+          <div class="card-meta">${item.category || ""} • ${st.views} ভিউ • 👍 ${st.likes}</div>
+        </div>
+      `;
+      d.onclick = (e) => { e.stopPropagation(); triggerAdAndOpen(item); };
+      return d;
+    }
+
+    function renderGrids() {
+      const items = (CFG.items || []).filter(i => ACTIVE_CAT === "সব" || i.category === ACTIVE_CAT);
+      const main = document.getElementById("mainGrid");
+      main.innerHTML = "";
+      items.forEach(i => main.appendChild(makeCard(i)));
+
+      const histIds = JSON.parse(localStorage.getItem("adsview_history") || "[]");
+      const histItems = histIds.map(id => (CFG.items || []).find(i => i.id === id)).filter(Boolean);
+      const hBlock = document.getElementById("historyBlock");
+      const hGrid = document.getElementById("historyGrid");
+      hGrid.innerHTML = "";
+      if (histItems.length) {
+        hBlock.style.display = "block";
+        histItems.forEach(i => hGrid.appendChild(makeCard(i)));
+      } else {
+        hBlock.style.display = "none";
+      }
+    }
+
+    function triggerAdAndOpen(item) {
+      openSmartLink(item.directLink);
+      const ov = item.adOverride?.enabled ? item.adOverride : {};
+      const modal = document.getElementById("adModal");
+      const slot = document.getElementById("modalAdSlot");
+      const timer = document.getElementById("modalTimer");
+      const btn = document.getElementById("modalContinue");
+
+      injectHtml(slot, ov.modalAdCode || CFG.ads?.modalAdCode || "");
+      let left = Number(CFG.ads?.adDurationSeconds || 5);
+      btn.disabled = true;
+      btn.textContent = "Wait...";
+      modal.classList.add("show");
+
+      const iv = setInterval(() => {
+        left -= 1;
+        timer.textContent = left > 0 ? `Ad ends in ${left}s...` : "Ready";
+        if (left <= 0) {
+          clearInterval(iv);
+          btn.disabled = false;
+          btn.textContent = "Watch Now";
+        }
+      }, 1000);
+
+      btn.onclick = () => { modal.classList.remove("show"); openWatch(item); };
+    }
+
+    function openWatch(item) {
+      CURRENT_ITEM = item;
+      bumpView(item);
+      const ov = item.adOverride?.enabled ? item.adOverride : {};
+      injectHtml(document.getElementById("watchTopAd"), ov.banner468TopCode || CFG.ads?.banner468TopCode || "");
+      injectHtml(document.getElementById("watchBottomAd"), ov.nativeTopCode || ov.banner468BottomCode || CFG.ads?.banner468BottomCode || "");
+
+      const wrap = document.getElementById("playerWrap");
+      wrap.innerHTML = item.videoUrl
+        ? `<video src="${item.videoUrl}" controls autoplay playsinline></video>`
+        : `<img src="${item.image || ""}" alt="">`;
+
+      const st = getCounts(item);
+      document.getElementById("watchTitle").textContent = item.title || "";
+      document.getElementById("watchStats").textContent = `${st.views} ভিউ • 👍 ${st.likes}`;
+      document.getElementById("likeBtn").textContent = st.liked ? "👍 Liked" : "👍 Like";
+
+      const sug = document.getElementById("suggestList");
+      sug.innerHTML = "";
+      (CFG.items || []).filter(x => x.id !== item.id).forEach(x => {
+        const row = document.createElement("div");
+        row.className = "suggest-row";
+        row.innerHTML = `<img src="${x.image || ""}" alt=""><div><div class="card-title">${x.title || ""}</div><div class="card-meta">${x.duration || ""}</div></div>`;
+        row.onclick = (e) => { e.stopPropagation(); triggerAdAndOpen(x); };
+        sug.appendChild(row);
+      });
+
+      document.getElementById("watchSection").style.display = "block";
+      renderGrids();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startRotatingAd() {
+      const r = CFG.ads?.rotatingAd;
+      const el = document.getElementById("rotatingAd");
+      if (!r?.enabled) return;
+      const onMs = Math.max(1, Number(r.visibleSeconds || 10)) * 1000;
+      const offMs = Math.max(1, Number(r.hiddenSeconds || 5)) * 1000;
+      injectHtml(el, `<div style="font-size:11px;opacity:.75;margin-bottom:4px;">${r.label || "Ad"}</div>${r.code || ""}`);
+      el.onclick = (e) => { e.stopPropagation(); openSmartLink(); };
+
+      function cycle() {
+        el.style.display = "block";
+        setTimeout(() => {
+          el.style.display = "none";
+          setTimeout(cycle, offMs);
+        }, onMs);
+      }
+      cycle();
     }
 
     async function init() {
-      const localPreview = localStorage.getItem("adsview_config_preview");
-      if (localPreview) {
-        try { CFG = JSON.parse(localPreview); } catch (_) {}
-      }
-      if (!CFG) {
-        const res = await fetch("./config.json?t=" + Date.now());
-        CFG = await res.json();
-      }
+      const preview = localStorage.getItem("adsview_preview");
+      CFG = preview ? JSON.parse(preview) : await (await fetch("./config.json?t=" + Date.now())).json();
 
-      document.title = CFG.siteTitle || "AdsView";
-      document.getElementById("siteTitle").textContent = CFG.siteTitle || "AdsView";
+      document.title = CFG.siteTitle || "AdsView Tube";
+      document.getElementById("siteTitle").textContent = CFG.siteTitle || "AdsView Tube";
 
-      if (CFG.telegramBanner?.enabled) {
-        const b = document.getElementById("tgBanner");
-        b.style.display = "flex";
-        document.getElementById("tgText").textContent = CFG.telegramBanner.text || "";
-        document.getElementById("tgSub").textContent = CFG.telegramBanner.subtext || "";
-        const btn = document.getElementById("tgBtn");
-        btn.textContent = CFG.telegramBanner.buttonText || "JOIN";
-        btn.href = CFG.telegramBanner.url || "#";
-      }
-
-      loadScriptOnce(CFG.ads?.popunderScriptUrl, "popunder-script");
-      loadScriptOnce(CFG.ads?.socialBarScriptUrl, "socialbar-script");
+      injectHtml(document.getElementById("banner468Top"), CFG.ads?.banner468TopCode);
+      injectHtml(document.getElementById("nativeTop"), CFG.ads?.nativeTopCode);
+      injectHtml(document.getElementById("nativeSide"), CFG.ads?.nativeSideCode);
+      injectHtml(document.getElementById("banner468Bottom"), CFG.ads?.banner468BottomCode);
+      injectHtml(document.getElementById("nativeBottom"), CFG.ads?.nativeBottomCode);
+      injectHtml(document.getElementById("socialBarHost"), CFG.ads?.socialBarCode);
+      injectHtml(document.getElementById("socialBarHost"), (document.getElementById("socialBarHost").innerHTML || "") + (CFG.ads?.popunderCode || ""));
 
       if (CFG.ageGateEnabled && sessionStorage.getItem("age_ok") !== "1") {
         document.getElementById("ageModal").classList.add("show");
       }
+      document.getElementById("ageOk").onclick = () => { sessionStorage.setItem("age_ok", "1"); document.getElementById("ageModal").classList.remove("show"); };
+      document.getElementById("ageExit").onclick = () => { location.href = "https://www.google.com"; };
 
-      document.getElementById("ageYes").onclick = () => {
-        sessionStorage.setItem("age_ok", "1");
-        document.getElementById("ageModal").classList.remove("show");
+      document.getElementById("btnHome").onclick = () => { document.getElementById("watchSection").style.display = "none"; window.scrollTo({ top: 0, behavior: "smooth" }); };
+      document.getElementById("btnHistoryTab").onclick = () => { document.getElementById("historyBlock").scrollIntoView({ behavior: "smooth" }); };
+      document.getElementById("closeWatch").onclick = () => { document.getElementById("watchSection").style.display = "none"; };
+
+      document.getElementById("likeBtn").onclick = (e) => {
+        e.stopPropagation();
+        if (!CURRENT_ITEM) return;
+        const saved = JSON.parse(localStorage.getItem("adsview_stats") || "{}");
+        const st = saved[CURRENT_ITEM.id] || { views: 0, likes: 0, liked: false };
+        if (!st.liked) { st.likes += 1; st.liked = true; }
+        saved[CURRENT_ITEM.id] = st;
+        localStorage.setItem("adsview_stats", JSON.stringify(saved));
+        openWatch(CURRENT_ITEM);
       };
-      document.getElementById("ageNo").onclick = () => {
-        location.href = "https://www.google.com";
-      };
-      document.getElementById("homeBtn").onclick = () => {
-        document.getElementById("watchView").style.display = "none";
-        document.getElementById("feed").style.display = "flex";
-      };
 
-      renderCats();
-      renderFeed();
-    }
-
-    function renderCats() {
-      const wrap = document.getElementById("cats");
-      wrap.innerHTML = "";
-      (CFG.categories || ["সব"]).forEach(cat => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "cat-btn" + (cat === ACTIVE_CAT ? " active" : "");
-        btn.textContent = cat;
-        btn.onclick = () => { ACTIVE_CAT = cat; renderCats(); renderFeed(); };
-        wrap.appendChild(btn);
-      });
-    }
-
-    function renderFeed() {
-      const feed = document.getElementById("feed");
-      feed.innerHTML = "";
-      const list = (CFG.items || []).filter(i => ACTIVE_CAT === "সব" || i.category === ACTIVE_CAT);
-      list.forEach(item => {
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-          <div class="thumb-wrap">
-            ${item.image ? `<img src="${item.image}" alt="">` : ""}
-            ${item.locked ? `<span class="badge">🔒 LOCKED</span>` : ""}
-            <span class="dur">${item.duration || "05:00"}</span>
-            <span class="play">▶</span>
-          </div>
-          <div class="meta">
-            <div class="title">${item.title || ""}</div>
-            <div class="sub">${item.views || 0} ভিউ • ${item.likes || 0} লাইক</div>
-          </div>
-        `;
-        card.onclick = () => triggerAdThenOpen(item);
-        feed.appendChild(card);
-      });
-    }
-
-    function triggerAdThenOpen(item) {
-      const direct = item.directLink || CFG.ads?.globalDirectLink;
-      if (direct && direct !== "#") {
-        window.open(direct, "_blank", "noopener,noreferrer");
+      document.addEventListener("click", () => openSmartLink());
+      if (CFG.ads?.backButtonSmartLinkEnabled) {
+        history.pushState({ adsview: 1 }, "");
+        window.addEventListener("popstate", () => { openSmartLink(); history.pushState({ adsview: 1 }, ""); });
       }
 
-      const modal = document.getElementById("adModal");
-      const slot = document.getElementById("adSlot");
-      const timer = document.getElementById("adTimer");
-      const skip = document.getElementById("skipBtn");
-
-      let sec = Number(CFG.ads?.adDurationSeconds || 5);
-      slot.innerHTML = CFG.ads?.modalAdHtml || "Sponsored Ad";
-      skip.disabled = true;
-      skip.textContent = "Wait...";
-      modal.classList.add("show");
-
-      const iv = setInterval(() => {
-        sec -= 1;
-        timer.textContent = sec > 0 ? `Ad ends in ${sec}s...` : "Ready";
-        if (sec <= 0) {
-          clearInterval(iv);
-          skip.disabled = false;
-          skip.textContent = "Continue";
-        }
-      }, 1000);
-
-      skip.onclick = () => {
-        modal.classList.remove("show");
-        openWatchView(item);
-      };
+      renderCats();
+      renderGrids();
+      startRotatingAd();
     }
-
-    function openWatchView(item) {
-      CURRENT_ITEM = item;
-      const wv = document.getElementById("watchView");
-      document.getElementById("watchImg").src = item.image || "";
-      document.getElementById("watchTitle").textContent = item.title || "";
-      document.getElementById("watchMeta").textContent = `${item.views || 0} ভিউ • ${item.likes || 0} লাইক`;
-      document.getElementById("nativeSlot").innerHTML = CFG.ads?.nativeBannerHtml || "";
-
-      const rel = document.getElementById("relatedList");
-      rel.innerHTML = "";
-      (CFG.items || []).filter(x => x.id !== item.id).forEach(x => {
-        const row = document.createElement("div");
-        row.className = "related-item";
-        row.innerHTML = `
-          <img src="${x.image || ""}" alt="">
-          <div>
-            <div class="title" style="font-size:13px;">${x.title || ""}</div>
-            <div class="sub">${x.views || 0} ভিউ • ${x.likes || 0} লাইক</div>
-          </div>
-        `;
-        row.onclick = () => triggerAdThenOpen(x);
-        rel.appendChild(row);
-      });
-
-      document.getElementById("feed").style.display = "none";
-      wv.style.display = "block";
-      wv.scrollIntoView({ behavior: "smooth" });
-    }
-
     init();
   </script>
 </body>
